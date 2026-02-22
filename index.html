@@ -259,7 +259,7 @@
                         Total Test Budget ($)
                         <div class="label-description">Complete budget allocated for testing activities</div>
                     </label>
-                    <input type="number" id="totalBudget" min="0" step="1000" placeholder="1000000">
+                    <input type="number" id="totalBudget" min="0" step="1000" placeholder="150000>
                 </div>
 
                 <div class="form-group">
@@ -267,7 +267,7 @@
                         Long-term Assets Investment ($)
                         <div class="label-description">Tools, environments, automation infrastructure</div>
                     </label>
-                    <input type="number" id="longTermAssets" min="0" step="1000" placeholder="100000">
+                    <input type="number" id="longTermAssets" min="0" step="1000" placeholder="30000">
                 </div>
 
                 <div class="form-group">
@@ -275,7 +275,7 @@
                         Retest & Regression Costs ($)
                         <div class="label-description">Costs due to internal failures and retesting</div>
                     </label>
-                    <input type="number" id="retestCosts" min="0" step="1000" placeholder="500000">
+                    <input type="number" id="retestCosts" min="0" step="1000" placeholder="75000">
                 </div>
 
                 <div class="form-group">
@@ -291,7 +291,7 @@
                         Test Bug Fix Cost ($)
                         <div class="label-description">Total cost for fixing bugs found during testing</div>
                     </label>
-                    <input type="number" id="testBugFixCost" min="0" step="1000" placeholder="200000">
+                    <input type="number" id="testBugFixCost" min="0" step="1000" placeholder="50000">
                 </div>
 
                 <div class="form-group">
@@ -299,7 +299,7 @@
                         Sustaining Costs (6 months) ($)
                         <div class="label-description">Total sustaining costs over 6 months period</div>
                     </label>
-                    <input type="number" id="sustainingCosts" min="0" step="10000" placeholder="500000">
+                    <input type="number" id="sustainingCosts" min="0" step="10000" placeholder="120000">
                 </div>
 
                 <div class="form-group">
@@ -307,7 +307,7 @@
                         Percentage Bug-Related (%)
                         <div class="label-description">Percentage of sustaining costs that are bug-related</div>
                     </label>
-                    <input type="number" id="percentageBugRelated" min="0" max="100" step="1" placeholder="30">
+                    <input type="number" id="percentageBugRelated" min="0" max="100" step="1" placeholder="50">
                 </div>
 
                 <div class="form-group">
@@ -567,13 +567,13 @@ Testing ROI = (Net Benefit on Testing ÷ Net Detection Cost) × 100%
 
         // Add some sample data for demonstration
         function loadSampleData() {
-            document.getElementById('totalBudget').value = '1000000';
-            document.getElementById('longTermAssets').value = '100000';
-            document.getElementById('retestCosts').value = '300000';
+            document.getElementById('totalBudget').value = '150000';
+            document.getElementById('longTermAssets').value = '30000';
+            document.getElementById('retestCosts').value = '75000';
             document.getElementById('mustFixBugs').value = '1500';
-            document.getElementById('testBugFixCost').value = '200000';
-            document.getElementById('sustainingCosts').value = '500000';
-            document.getElementById('percentageBugRelated').value = '30';
+            document.getElementById('testBugFixCost').value = '50000';
+            document.getElementById('sustainingCosts').value = '120000';
+            document.getElementById('percentageBugRelated').value = '50';
             document.getElementById('mustFixReleasedBugs').value = '200';
         }
 
