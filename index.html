@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing ROI Calculator - Cost of Quality Framework</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .results-section {
+            background: #e8f5e8;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #c3e6c3;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .label-description {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: normal;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #27ae60;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .result-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .roi-highlight {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            font-size: 1.3rem;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .cost-breakdown {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .cost-breakdown h3 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #ffeaa7;
+        }
+
+        .cost-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            background: #f8f9fa;
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .methodology {
+            grid-column: 1 / -1;
+            background: #f0f8ff;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #b3d9ff;
+            margin-top: 20px;
+        }
+
+        .methodology h3 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+        }
+
+        .methodology p {
+            margin-bottom: 10px;
+            color: #374151;
+        }
+
+        .formula {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Testing ROI Calculator</h1>
+            <p>Cost of Quality Framework - Calculate Return on Investment for Software Testing</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>📊 Project Inputs</h2>
+                
+                <div class="form-group">
+                    <label for="totalBudget">
+                        Total Test Budget ($)
+                        <div class="label-description">Complete budget allocated for testing activities</div>
+                    </label>
+                    <input type="number" id="totalBudget" min="0" step="1000" placeholder="1000000">
+                </div>
+
+                <div class="form-group">
+                    <label for="longTermAssets">
+                        Long-term Assets Investment ($)
+                        <div class="label-description">Tools, environments, automation infrastructure</div>
+                    </label>
+                    <input type="number" id="longTermAssets" min="0" step="1000" placeholder="100000">
+                </div>
+
+                <div class="form-group">
+                    <label for="retestCosts">
+                        Retest & Regression Costs ($)
+                        <div class="label-description">Costs due to internal failures and retesting</div>
+                    </label>
+                    <input type="number" id="retestCosts" min="0" step="1000" placeholder="500000">
+                </div>
+
+                <div class="form-group">
+                    <label for="mustFixBugs">
+                        Must-Fix Test Bugs
+                        <div class="label-description">Number of must-fix defects discovered during testing phase</div>
+                    </label>
+                    <input type="number" id="mustFixBugs" min="1" step="1" placeholder="1500">
+                </div>
+
+                <div class="form-group">
+                    <label for="testBugFixCost">
+                        Test Bug Fix Cost ($)
+                        <div class="label-description">Total cost for fixing bugs found during testing</div>
+                    </label>
+                    <input type="number" id="testBugFixCost" min="0" step="1000" placeholder="200000">
+                </div>
+
+                <div class="form-group">
+                    <label for="sustainingCosts">
+                        Sustaining Costs (6 months) ($)
+                        <div class="label-description">Total sustaining costs over 6 months period</div>
+                    </label>
+                    <input type="number" id="sustainingCosts" min="0" step="10000" placeholder="500000">
+                </div>
+
+                <div class="form-group">
+                    <label for="percentageBugRelated">
+                        Percentage Bug-Related (%)
+                        <div class="label-description">Percentage of sustaining costs that are bug-related</div>
+                    </label>
+                    <input type="number" id="percentageBugRelated" min="0" max="100" step="1" placeholder="30">
+                </div>
+
+                <div class="form-group">
+                    <label for="mustFixReleasedBugs">
+                        Must-Fix Released Bugs
+                        <div class="label-description">Number of must-fix bugs that made it to production</div>
+                    </label>
+                    <input type="number" id="mustFixReleasedBugs" min="0" step="1" placeholder="200">
+                </div>
+
+                <button class="calculate-btn" onclick="calculateROI()">
+                    🧮 Calculate Costs
+                </button>
+
+                <div class="warning">
+                    <strong>Note:</strong> All calculations use simple arithmetic (addition, subtraction, multiplication, division) for transparency and trustworthiness with management.
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h2>📈 Results</h2>
+                <div id="results">
+                    <p style="text-align: center; color: #666; font-style: italic; padding: 40px;">
+                        Enter your project data and click "Calculate Costs" to see results
+                    </p>
+                </div>
+            </div>
+
+            <div class="methodology">
+                <h3>🎯 Methodology: Testing ROI Analysis</h3>
+                <p><strong>This calculator demonstrates the financial return on testing investment by comparing R&D and production costs:</strong></p>
+                <p><strong>1. Detection Cost per Bug:</strong> Cost of discovering bugs through testing activities</p>
+                <p><strong>2. Internal Failure Cost per Bug:</strong> Cost of fixing bugs once discovered in R&D</p>
+                <p><strong>3. External Failure Cost per Bug:</strong> Cost of bugs that escape to production</p>
+                <p><strong>4. Testing ROI:</strong> Return on investment from testing activities</p>
+                
+                <div class="formula">
+Detection Cost per Bug = (Total Test Budget - Long Term Assets - Re-Test & Regression) ÷ Must-Fix Test Bugs
+Net Internal Failure Cost = Test Bug Fix Cost + Re-Test & Regression Cost
+Internal Failure Cost per Bug = Net Internal Failure Cost ÷ Must-Fix Test Bugs
+Cost of Finding & Fixing Bug in R&D = Detection Cost per Bug + Internal Failure Cost per Bug
+
+Net External Failure Cost = Sustaining Costs (6 months) × (Percentage Bug-Related ÷ 100)
+External Failure Cost per Bug = Net External Failure Cost ÷ Must-Fix Released Bugs
+
+Money Saved per Bug = External Failure Cost per Bug - Cost of Finding & Fixing Bug in R&D
+Net Benefit on Testing = Must-Fix Test Bugs × Money Saved per Bug
+Testing ROI = (Net Benefit on Testing ÷ Net Detection Cost) × 100%
+                </div>
+                
+                <p><strong>Purpose:</strong> Demonstrates the financial value of testing by showing cost savings from catching defects early versus letting them escape to production.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateROI() {
+            // Get input values
+            const totalBudget = parseFloat(document.getElementById('totalBudget').value) || 0;
+            const longTermAssets = parseFloat(document.getElementById('longTermAssets').value) || 0;
+            const retestCosts = parseFloat(document.getElementById('retestCosts').value) || 0;
+            const mustFixBugs = parseInt(document.getElementById('mustFixBugs').value) || 0;
+            const testBugFixCost = parseFloat(document.getElementById('testBugFixCost').value) || 0;
+            const sustainingCosts = parseFloat(document.getElementById('sustainingCosts').value) || 0;
+            const percentageBugRelated = parseFloat(document.getElementById('percentageBugRelated').value) || 0;
+            const mustFixReleasedBugs = parseInt(document.getElementById('mustFixReleasedBugs').value) || 0;
+
+            // Validation
+            if (totalBudget <= 0 || mustFixBugs <= 0) {
+                document.getElementById('results').innerHTML = `
+                    <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; border: 1px solid #f5c6cb;">
+                        <strong>⚠️ Validation Error:</strong><br>
+                        Please ensure Total Budget and Must-Fix Test Bugs are greater than 0.
+                    </div>
+                `;
+                return;
+            }
+
+            if (longTermAssets + retestCosts > totalBudget) {
+                document.getElementById('results').innerHTML = `
+                    <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; border: 1px solid #f5c6cb;">
+                        <strong>⚠️ Budget Error:</strong><br>
+                        Long-term assets and retest costs cannot exceed total budget.
+                    </div>
+                `;
+                return;
+            }
+
+            // Calculations based on user requirements
+            const detectionCostPerBug = (totalBudget - longTermAssets - retestCosts) / mustFixBugs;
+            const netInternalFailureCost = testBugFixCost + retestCosts;
+            const internalFailureCostPerBug = netInternalFailureCost / mustFixBugs;
+            const costOfFindingAndFixingBugInRD = detectionCostPerBug + internalFailureCostPerBug;
+            
+            // External failure cost calculations
+            const netExternalFailureCost = sustainingCosts * (percentageBugRelated / 100);
+            const externalFailureCostPerBug = mustFixReleasedBugs > 0 ? netExternalFailureCost / mustFixReleasedBugs : 0;
+            
+            // ROI calculations
+            const moneySavedPerBug = mustFixReleasedBugs > 0 ? externalFailureCostPerBug - costOfFindingAndFixingBugInRD : 0;
+            const netBenefitOnTesting = mustFixBugs * moneySavedPerBug;
+            const netDetectionCost = totalBudget - longTermAssets - retestCosts;
+            const testingROI = netDetectionCost > 0 ? (netBenefitOnTesting / netDetectionCost) * 100 : 0;
+            
+            const totalTestingCost = totalBudget - longTermAssets;
+
+            // Display results
+            document.getElementById('results').innerHTML = `
+                <div class="cost-breakdown">
+                    <h3>💰 Cost Breakdown</h3>
+                    <div class="cost-item">
+                        <span>Total Test Budget:</span>
+                        <span>$${totalBudget.toLocaleString()}</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Long-term Assets:</span>
+                        <span>$${longTermAssets.toLocaleString()}</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Re-Test & Regression:</span>
+                        <span>$${retestCosts.toLocaleString()}</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Net Detection Cost:</span>
+                        <span>$${netDetectionCost.toLocaleString()}</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Test Bug Fix Cost:</span>
+                        <span>$${testBugFixCost.toLocaleString()}</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Must-Fix Test Bugs:</span>
+                        <span>${mustFixBugs.toLocaleString()}</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Sustaining Costs (6 months):</span>
+                        <span>$${sustainingCosts.toLocaleString()}</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Percentage Bug-Related:</span>
+                        <span>${percentageBugRelated}%</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Must-Fix Released Bugs:</span>
+                        <span>${mustFixReleasedBugs.toLocaleString()}</span>
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <span class="result-label">Detection Cost per Bug</span>
+                    <span class="result-value">$${detectionCostPerBug.toFixed(2)}</span>
+                </div>
+
+                <div class="result-item">
+                    <span class="result-label">Net Internal Failure Cost</span>
+                    <span class="result-value">$${netInternalFailureCost.toLocaleString()}</span>
+                </div>
+
+                <div class="result-item">
+                    <span class="result-label">Internal Failure Cost per Bug</span>
+                    <span class="result-value">$${internalFailureCostPerBug.toFixed(2)}</span>
+                </div>
+
+                <div class="result-item">
+                    <span class="result-label">Net External Failure Cost</span>
+                    <span class="result-value">$${netExternalFailureCost.toLocaleString()}</span>
+                </div>
+
+                <div class="result-item">
+                    <span class="result-label">External Failure Cost per Bug</span>
+                    <span class="result-value">$${mustFixReleasedBugs > 0 ? externalFailureCostPerBug.toFixed(2) : 'N/A'}</span>
+                </div>
+
+                ${mustFixReleasedBugs > 0 ? `
+                <div class="result-item" style="border-left-color: #27ae60;">
+                    <span class="result-label">Money Saved per Bug (Production vs R&D)</span>
+                    <span class="result-value" style="color: ${moneySavedPerBug >= 0 ? '#27ae60' : '#e74c3c'};">
+                        $${moneySavedPerBug.toFixed(2)}
+                    </span>
+                </div>
+
+                <div class="result-item" style="border-left-color: #3498db;">
+                    <span class="result-label">Net Benefit on Testing</span>
+                    <span class="result-value" style="color: ${netBenefitOnTesting >= 0 ? '#27ae60' : '#e74c3c'};">
+                        $${netBenefitOnTesting.toLocaleString()}
+                    </span>
+                </div>
+                ` : ''}
+
+                <div class="roi-highlight">
+                    <div style="font-size: 1.1rem; margin-bottom: 10px;">🎯 Cost of Finding & Fixing Bug in R&D</div>
+                    <div style="font-size: 1.8rem; font-weight: bold;">
+                        $${costOfFindingAndFixingBugInRD.toFixed(2)}
+                    </div>
+                    <div style="font-size: 0.9rem; margin-top: 10px; opacity: 0.9;">
+                        Per bug cost in R&D phase<br>
+                        (Detection + Internal Failure costs)
+                    </div>
+                </div>
+
+                ${mustFixReleasedBugs > 0 ? `
+                <div class="roi-highlight" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+                    <div style="font-size: 1.1rem; margin-bottom: 10px;">💸 External Failure Cost per Bug</div>
+                    <div style="font-size: 1.8rem; font-weight: bold;">
+                        $${externalFailureCostPerBug.toFixed(2)}
+                    </div>
+                    <div style="font-size: 0.9rem; margin-top: 10px; opacity: 0.9;">
+                        Cost per bug in production<br>
+                        (${percentageBugRelated}% of 6-month sustaining costs)
+                    </div>
+                </div>
+
+                <div class="roi-highlight" style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);">
+                    <div style="font-size: 1.1rem; margin-bottom: 10px;">📈 Testing ROI</div>
+                    <div style="font-size: 1.8rem; font-weight: bold;">
+                        ${testingROI >= 0 ? '+' : ''}${testingROI.toFixed(1)}%
+                    </div>
+                    <div style="font-size: 0.9rem; margin-top: 10px; opacity: 0.9;">
+                        Return on Investment<br>
+                        (Net Benefit ÷ Net Detection Cost)
+                    </div>
+                </div>
+                ` : ''}
+
+                <div style="background: #e8f4f8; padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px solid #bee5eb;">
+                    <h4 style="color: #0c5460; margin-bottom: 10px;">📊 Key Insights</h4>
+                    <p style="margin: 5px 0; color: #0c5460;">🔍 <strong>${mustFixBugs}</strong> must-fix bugs identified in testing</p>
+                    <p style="margin: 5px 0; color: #0c5460;">💰 Detection cost per bug: <strong>$${detectionCostPerBug.toFixed(2)}</strong></p>
+                    <p style="margin: 5px 0; color: #0c5460;">🔧 Internal failure cost per bug: <strong>$${internalFailureCostPerBug.toFixed(2)}</strong></p>
+                    <p style="margin: 5px 0; color: #0c5460;">📊 Total R&D phase cost per bug: <strong>$${costOfFindingAndFixingBugInRD.toFixed(2)}</strong></p>
+                    ${mustFixReleasedBugs > 0 ? `
+                    <p style="margin: 5px 0; color: #0c5460;">🚨 <strong>${mustFixReleasedBugs}</strong> bugs escaped to production</p>
+                    <p style="margin: 5px 0; color: #0c5460;">💸 External failure cost per bug: <strong>$${externalFailureCostPerBug.toFixed(2)}</strong></p>
+                    <p style="margin: 5px 0; color: #0c5460;">💵 Money saved per bug by testing: <strong>$${moneySavedPerBug.toFixed(2)}</strong></p>
+                    <p style="margin: 5px 0; color: #0c5460;">🎯 Net benefit of testing: <strong>$${netBenefitOnTesting.toLocaleString()}</strong></p>
+                    <p style="margin: 5px 0; color: #0c5460;">📈 Testing ROI: <strong>${testingROI.toFixed(1)}%</strong></p>
+                    <p style="margin: 5px 0; color: #0c5460;">⚡ Production costs are <strong>${(externalFailureCostPerBug / costOfFindingAndFixingBugInRD).toFixed(1)}x</strong> more expensive than R&D</p>
+                    ${testingROI > 100 ? '<p style="margin: 5px 0; color: #0c5460;">🚀 <strong>Excellent ROI!</strong> Testing delivers strong financial returns.</p>' : ''}
+                    ${testingROI > 0 && testingROI <= 100 ? '<p style="margin: 5px 0; color: #0c5460;">✅ <strong>Positive ROI</strong> - Testing investment is financially justified.</p>' : ''}
+                    ${testingROI <= 0 ? '<p style="margin: 5px 0; color: #0c5460;">⚠️ Testing ROI is not positive. Consider optimizing testing processes or validating cost assumptions.</p>' : ''}
+                    ` : `<p style="margin: 5px 0; color: #0c5460;">ℹ️ Add external failure cost data to see ROI calculations.</p>`}
+                </div>
+
+                <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin-top: 15px; font-size: 0.9rem; color: #6c757d;">
+                    <strong>Note:</strong> These calculations help understand the true cost of quality assurance in the R&D phase, 
+                    enabling better resource allocation and process improvement decisions.
+                </div>
+            `;
+        }
+
+        // Allow Enter key to trigger calculation
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculateROI();
+            }
+        });
+
+        // Add some sample data for demonstration
+        function loadSampleData() {
+            document.getElementById('totalBudget').value = '1000000';
+            document.getElementById('longTermAssets').value = '100000';
+            document.getElementById('retestCosts').value = '300000';
+            document.getElementById('mustFixBugs').value = '1500';
+            document.getElementById('testBugFixCost').value = '200000';
+            document.getElementById('sustainingCosts').value = '500000';
+            document.getElementById('percentageBugRelated').value = '30';
+            document.getElementById('mustFixReleasedBugs').value = '200';
+        }
+
+        // Load sample data on page load for demonstration
+        window.addEventListener('load', function() {
+            loadSampleData();
+            calculateROI();
+        });
+    </script>
+</body>
+</html>
